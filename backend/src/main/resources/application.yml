@@ -1,0 +1,93 @@
+spring:
+  application:
+    name: logistiq-backend
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/logistiq}
+    username: ${SPRING_DATASOURCE_USERNAME:logistiq_app}
+    password: ${SPRING_DATASOURCE_PASSWORD:change_me_local_dev_db_password}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 3000ms
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:logistiq_mq}
+    password: ${RABBITMQ_PASSWORD:change_me_local_dev_mq_password}
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${MAIL_SMTP_STARTTLS:false}
+  servlet:
+    multipart:
+      max-file-size: ${MAX_UPLOAD_SIZE_MB:10}MB
+      max-request-size: ${MAX_UPLOAD_SIZE_MB:10}MB
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+
+logistiq:
+  frontend-url: ${FRONTEND_URL:http://localhost}
+  mail-from: ${MAIL_FROM:no-reply@logistiq.local}
+  jwt:
+    secret: ${JWT_SECRET}
+    access-expiration-ms: ${JWT_ACCESS_EXPIRATION_MS:900000}
+    refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost,http://localhost:5173,http://localhost:3000}
+  routing:
+    osrm-base-url: ${OSRM_BASE_URL:https://router.project-osrm.org}
+  tracking:
+    simulation-enabled: ${TRACKING_SIMULATION_ENABLED:true}
+    simulation-interval-ms: ${TRACKING_SIMULATION_INTERVAL_MS:5000}
+  uploads:
+    dir: ${UPLOAD_DIR:/app/uploads}
+
+logging:
+  level:
+    root: INFO
+    com.logistiq: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
